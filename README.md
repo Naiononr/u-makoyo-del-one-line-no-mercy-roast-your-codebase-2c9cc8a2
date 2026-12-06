@@ -41,6 +41,8 @@ OUTPUT_DIR=./output python3 main.py
 
 `main.py` (Python 3, standard library only) holds the roast as a fixed
 string, validates it — 1 to 180 characters, a single line, not blank,
-valid UTF-8 — and writes it with **no trailing newline** to
+no leading or trailing whitespace, no control characters, valid UTF-8 —
+and writes it with **no trailing newline** to
 `$OUTPUT_DIR/entry.txt` (`OUTPUT_DIR` env var, else `/output` if it
-exists, else `./output`).
+exists, else `./output`). After writing, it re-reads the file and checks
+the contents match the line exactly before reporting success.

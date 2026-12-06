@@ -3,6 +3,17 @@
 
 Writes the single roast line to $OUTPUT_DIR/entry.txt with no trailing
 newline. Python 3 standard library only.
+
+Output gate (all checks must pass before anything is written):
+  * 1-180 characters;
+  * exactly one line — no newline or carriage return;
+  * not blank, and no leading or trailing whitespace;
+  * no control characters (U+0000-U+001F and DEL U+007F);
+  * valid UTF-8 (enforced by the explicit UTF-8 write and the
+    read-back round-trip check below, which re-reads entry.txt and
+    compares it byte-for-byte against the line).
+
+The output is deterministic: the same fixed line is written every run.
 """
 
 import os
@@ -23,6 +34,9 @@ def main() -> int:
         return 1
     if LINE != LINE.strip():
         print("error: line must not have leading or trailing whitespace", file=sys.stderr)
+        return 1
+    if any(ord(c) < 32 or ord(c) == 127 for c in LINE):
+        print("error: line must not contain control characters", file=sys.stderr)
         return 1
     out_dir = os.environ.get("OUTPUT_DIR")
     if not out_dir:
